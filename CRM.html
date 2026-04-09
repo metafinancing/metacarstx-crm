@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>CRM MetacarsTx LLC</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --primary:#2563eb;
+      --primary-2:#1d4ed8;
+      --text:#0f172a;
+      --muted:#64748b;
+      --border:#dbe4f0;
+      --success:#16a34a;
+      --warning:#f59e0b;
+      --danger:#dc2626;
+      --chip:#eef2ff;
+      --shadow:0 10px 28px rgba(15,23,42,.08);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      background:linear-gradient(180deg,#edf4ff 0%, var(--bg) 100%);
+      color:var(--text);
+      padding-bottom:106px;
+    }
+    .app{max-width:760px;margin:0 auto;padding:12px}
+    .header{
+      position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);
+      background:rgba(244,247,251,.8);padding:10px 12px 8px;margin:-12px -12px 8px;
+      border-bottom:1px solid rgba(219,228,240,.8);
+    }
+    .title{font-size:1.25rem;font-weight:800;margin:0}
+    .subtitle{color:var(--muted);font-size:.92rem;margin-top:3px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+    @media (max-width:620px){.stats{grid-template-columns:repeat(2,1fr)}}
+    .stat{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:10px;box-shadow:var(--shadow)}
+    .stat small{display:block;color:var(--muted);font-size:.77rem}
+    .stat strong{font-size:1.05rem;display:block;margin-top:4px}
+    .tabs{display:flex;gap:8px;overflow:auto;padding:6px 0 2px;scrollbar-width:none}
+    .tabs::-webkit-scrollbar{display:none}
+    .tab{
+      border:none;background:var(--card);color:var(--text);padding:10px 14px;border-radius:999px;
+      font-weight:700;border:1px solid var(--border);white-space:nowrap;box-shadow:var(--shadow)
+    }
+    .tab.active{background:var(--primary);color:white;border-color:var(--primary)}
+    .panel{display:none;margin-top:12px}
+    .panel.active{display:block}
+    .card{
+      background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+      padding:14px;box-shadow:var(--shadow);margin-bottom:12px
+    }
+    .card h2,.card h3{margin:0 0 10px 0;font-size:1rem}
+    .grid{display:grid;gap:10px}
+    .grid.two{grid-template-columns:1fr 1fr}
+    .grid.three{grid-template-columns:repeat(3,1fr)}
+    @media (max-width:540px){.grid.two,.grid.three{grid-template-columns:1fr}}
+    label{display:block;font-size:.86rem;font-weight:700;margin-bottom:6px}
+    input,select,textarea{
+      width:100%;border:1px solid var(--border);border-radius:14px;padding:12px 12px;
+      font:inherit;background:#fff;outline:none
+    }
+    input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.12)}
+    textarea{min-height:94px;resize:vertical}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    button{
+      border:none;border-radius:14px;padding:11px 14px;font:inherit;font-weight:800;cursor:pointer
+    }
+    .btn-primary{background:var(--primary);color:#fff}
+    .btn-primary:hover{background:var(--primary-2)}
+    .btn-secondary{background:#e2e8f0;color:var(--text)}
+    .btn-danger{background:#fee2e2;color:#991b1b}
+    .btn-light{background:#eff6ff;color:#1d4ed8}
+    .btn-success{background:#dcfce7;color:#166534}
+    .btn-warning{background:#fef3c7;color:#92400e}
+    .btn-whatsapp{background:#dcfce7;color:#166534;text-decoration:none;display:inline-flex;align-items:center}
+
+    .filters{display:flex;gap:8px;overflow:auto;padding-bottom:2px;scrollbar-width:none}
+    .filters::-webkit-scrollbar{display:none}
+    .chip{
+      background:#fff;border:1px solid var(--border);color:var(--text);border-radius:999px;
+      padding:9px 12px;white-space:nowrap;font-weight:700
+    }
+    .chip.active{background:var(--chip);border-color:#c7d2fe;color:#3730a3}
+    .client{
+      border:1px solid var(--border);border-radius:16px;padding:12px;background:#fff;margin-top:10px
+    }
+    .client-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .client-name{font-weight:800;font-size:1rem;margin:0}
+    .muted{color:var(--muted);font-size:.88rem}
+    .badge{padding:7px 10px;border-radius:999px;font-size:.76rem;font-weight:800;white-space:nowrap}
+    .status-por-contactar{background:#dbeafe;color:#1d4ed8}
+    .status-con-cita{background:#dcfce7;color:#166534}
+    .status-pendiente-de-cita{background:#fef3c7;color:#92400e}
+    .status-venta-realizada{background:#d1fae5;color:#065f46}
+    .status-no-interesado{background:#e5e7eb;color:#374151}
+    .meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    @media (max-width:520px){.meta{grid-template-columns:1fr}}
+    .meta-item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px}
+    .meta-item strong{display:block;font-size:.77rem;color:var(--muted);margin-bottom:4px}
+    .appointment{
+      border:1px solid var(--border);border-left:4px solid var(--primary);background:#fff;
+      border-radius:14px;padding:11px;margin-top:10px
+    }
+    .appointment.past{border-left-color:var(--muted)}
+    .appointment.today{border-left-color:var(--success)}
+    .appointment.tomorrow{border-left-color:var(--warning)}
+    .section-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .section-title h3,.section-title h2{margin:0}
+    .calendar-controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px}
+    .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+    .dow,.day{text-align:center;padding:10px 4px;border-radius:12px;font-size:.86rem}
+    .dow{font-weight:800;color:var(--muted)}
+    .day{
+      background:#fff;border:1px solid var(--border);min-height:58px;display:flex;flex-direction:column;
+      justify-content:flex-start;align-items:center;gap:4px;font-weight:700;cursor:pointer
+    }
+    .day.other{opacity:.35}
+    .day.today{outline:2px solid var(--primary)}
+    .day.selected{background:#eff6ff;border-color:#93c5fd}
+    .day .dot{width:8px;height:8px;border-radius:999px;background:var(--success)}
+    .empty{
+      text-align:center;color:var(--muted);padding:18px 10px;border:1px dashed var(--border);
+      border-radius:16px;background:#fff;margin-top:10px
+    }
+    .footer-nav{
+      position:fixed;
+      bottom:0;
+      left:0;
+      right:0;
+      z-index:25;
+      padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+      background:linear-gradient(180deg, rgba(244,247,251,0) 0%, rgba(244,247,251,.92) 28%, rgba(244,247,251,.98) 100%);
+      backdrop-filter:blur(12px);
+    }
+    .footer-nav .tabs{
+      display:grid;
+      grid-template-columns:repeat(5,1fr);
+      gap:6px;
+      background:rgba(255,255,255,.94);
+      border:1px solid var(--border);
+      border-radius:24px;
+      box-shadow:0 14px 34px rgba(15,23,42,.12);
+      padding:8px;
+      align-items:stretch;
+    }
+    .footer-nav .tab{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:52px;
+      padding:8px 6px;
+      text-align:center;
+      font-size:.76rem;
+      line-height:1.1;
+      border-radius:18px;
+      box-shadow:none;
+      background:transparent;
+      border:none;
+      color:var(--muted);
+      font-weight:800;
+      white-space:normal;
+    }
+    .footer-nav .tab.active{
+      background:linear-gradient(180deg,var(--primary) 0%, var(--primary-2) 100%);
+      color:#fff;
+      box-shadow:0 8px 18px rgba(37,99,235,.28);
+    }
+    .helper{font-size:.8rem;color:var(--muted);margin-top:6px}
+    a.phone-link{text-decoration:none;color:inherit}
+    .mini-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    @media (max-width:620px){.mini-stats{grid-template-columns:repeat(2,1fr)}}
+    .mini-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:10px}
+    .mini-box strong{display:block;font-size:1rem}
+    .danger-note{
+      background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:14px;
+      padding:10px 12px;margin-top:10px;font-size:.9rem
+    }
+    .file-input{padding:10px;background:#fff;border:1px dashed var(--border);border-radius:14px}
+
+    .notes-list{
+      display:flex;flex-direction:column;gap:10px;margin-top:10px;max-height:300px;overflow:auto;padding-right:2px
+    }
+    .note-bubble{
+      background:#eff6ff;border:1px solid #bfdbfe;border-radius:16px 16px 16px 4px;
+      padding:10px 12px
+    }
+    .note-bubble .note-text{white-space:pre-wrap;word-break:break-word;font-size:.95rem}
+    .note-meta{margin-top:6px;font-size:.76rem;color:var(--muted)}
+
+    .client-row{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      background:#fff;border:1px solid var(--border);border-radius:16px;padding:12px;margin-top:10px;
+      box-shadow:var(--shadow)
+    }
+    .client-row-main{min-width:0;flex:1}
+    .client-row-name{
+      font-weight:800;color:var(--text);cursor:pointer;text-decoration:none;display:block
+    }
+    .client-row-name:hover{color:var(--primary)}
+    .client-row-sub{color:var(--muted);font-size:.87rem;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .client-row-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+    .client-row-last{font-size:.76rem;color:var(--muted)}
+    .mini-tag{
+      display:inline-block;
+      padding:5px 9px;
+      border-radius:999px;
+      font-size:.72rem;
+      font-weight:800;
+      margin-top:6px;
+      border:1px solid var(--border);
+      background:#fff;
+      color:var(--text);
+    }
+    .tag-overdue{background:#fee2e2;color:#991b1b;border-color:#fecaca}
+    .tag-today{background:#dcfce7;color:#166534;border-color:#bbf7d0}
+    .tag-tomorrow{background:#dbeafe;color:#1d4ed8;border-color:#bfdbfe}
+    .tag-nosf{background:#fef3c7;color:#92400e;border-color:#fde68a}
+
+    .modal{
+      position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:flex-end;justify-content:center;
+      z-index:1000;padding:10px
+    }
+    .modal.open{display:flex}
+    .modal-sheet{
+      width:100%;max-width:760px;max-height:92vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;
+      box-shadow:0 20px 50px rgba(0,0,0,.2);padding:14px 14px 24px
+    }
+    .modal-handle{
+      width:54px;height:6px;border-radius:999px;background:#cbd5e1;margin:2px auto 12px
+    }
+    .modal-header{
+      display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px
+    }
+    .icon-btn{
+      background:#eef2f7;color:#334155;border:none;border-radius:12px;padding:10px 12px;font-weight:800
+    }
+    .save-ok{
+      margin-top:10px;
+      background:#dcfce7;
+      border:1px solid #bbf7d0;
+      color:#166534;
+      border-radius:14px;
+      padding:10px 12px;
+      font-weight:700;
+    }
+    .inline-msg{
+      margin-top:10px;
+      background:#eff6ff;
+      border:1px solid #bfdbfe;
+      color:#1d4ed8;
+      border-radius:14px;
+      padding:10px 12px;
+      font-weight:700;
+    }
+  
+    .shortcut-box{
+      background:#eff6ff;
+      border:1px solid #bfdbfe;
+      border-radius:16px;
+      padding:12px;
+      margin:0 0 12px 0;
+      box-shadow:var(--shadow);
+    }
+    .shortcut-box.hidden{display:none}
+    .shortcut-title{font-weight:800;color:#1d4ed8;margin-bottom:4px}
+
+  </style>
+
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="CRM MetacarsTx LLC" />
+  <meta name="application-name" content="CRM MetacarsTx LLC" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20180%20180%27%3E%0A%3Crect%20width%3D%27180%27%20height%3D%27180%27%20rx%3D%2736%27%20fill%3D%27%232563eb%27/%3E%0A%3Crect%20x%3D%2724%27%20y%3D%2728%27%20width%3D%27132%27%20height%3D%27124%27%20rx%3D%2718%27%20fill%3D%27%23ffffff%27/%3E%0A%3Crect%20x%3D%2738%27%20y%3D%2746%27%20width%3D%27104%27%20height%3D%2716%27%20rx%3D%276%27%20fill%3D%27%23dbeafe%27/%3E%0A%3Crect%20x%3D%2738%27%20y%3D%2772%27%20width%3D%2746%27%20height%3D%2734%27%20rx%3D%278%27%20fill%3D%27%23eff6ff%27/%3E%0A%3Crect%20x%3D%2796%27%20y%3D%2772%27%20width%3D%2746%27%20height%3D%2734%27%20rx%3D%278%27%20fill%3D%27%23dcfce7%27/%3E%0A%3Crect%20x%3D%2738%27%20y%3D%27116%27%20width%3D%27104%27%20height%3D%2716%27%20rx%3D%276%27%20fill%3D%27%23fee2e2%27/%3E%0A%3Ctext%20x%3D%2790%27%20y%3D%27170%27%20font-family%3D%27Arial%2Csans-serif%27%20font-size%3D%2726%27%20text-anchor%3D%27middle%27%20fill%3D%27%23ffffff%27%20font-weight%3D%27700%27%3ECRM%3C/text%3E%0A%3C/svg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20180%20180%27%3E%0A%3Crect%20width%3D%27180%27%20height%3D%27180%27%20rx%3D%2736%27%20fill%3D%27%232563eb%27/%3E%0A%3Crect%20x%3D%2724%27%20y%3D%2728%27%20width%3D%27132%27%20height%3D%27124%27%20rx%3D%2718%27%20fill%3D%27%23ffffff%27/%3E%0A%3Crect%20x%3D%2738%27%20y%3D%2746%27%20width%3D%27104%27%20height%3D%2716%27%20rx%3D%276%27%20fill%3D%27%23dbeafe%27/%3E%0A%3Crect%20x%3D%2738%27%20y%3D%2772%27%20width%3D%2746%27%20height%3D%2734%27%20rx%3D%278%27%20fill%3D%27%23eff6ff%27/%3E%0A%3Crect%20x%3D%2796%27%20y%3D%2772%27%20width%3D%2746%27%20height%3D%2734%27%20rx%3D%278%27%20fill%3D%27%23dcfce7%27/%3E%0A%3Crect%20x%3D%2738%27%20y%3D%27116%27%20width%3D%27104%27%20height%3D%2716%27%20rx%3D%276%27%20fill%3D%27%23fee2e2%27/%3E%0A%3Ctext%20x%3D%2790%27%20y%3D%27170%27%20font-family%3D%27Arial%2Csans-serif%27%20font-size%3D%2726%27%20text-anchor%3D%27middle%27%20fill%3D%27%23ffffff%27%20font-weight%3D%27700%27%3ECRM%3C/text%3E%0A%3C/svg%3E">
+
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <h1 class="title">CRM MetacarsTx LLC</h1>
+      <div class="subtitle">Registro de clientes y Cita desde el celular</div>
+</div>
+
+    
+    <section class="panel active" id="panelInicio">
+      <div class="card">
+        <h2>Resumen</h2>
+        <div class="helper">Aquí se muestran las estadísticas generales del CRM.</div>
+        <div class="stats" style="margin-top:12px">
+          <div class="stat"><small>Clientes</small><strong id="homeStatClients">0</strong></div>
+          <div class="stat"><small>Por contactar</small><strong id="homeStatContact">0</strong></div>
+          <div class="stat"><small>Cita hoy</small><strong id="homeStatToday">0</strong></div>
+          <div class="stat"><small>Sin contactar</small><strong id="homeStatNoContact">0</strong></div>
+        </div>
+      </div>
+    </section>
+
+<section class="panel" id="panelRegistro">
+      <div class="card">
+        <h2>Nuevo cliente</h2>
+        <form id="clientForm">
+          <input type="hidden" id="clientId" />
+          <div class="grid two">
+            <div>
+              <label for="name">Nombre</label>
+              <input id="name" required placeholder="Ej. Juan Pérez" />
+            </div>
+            <div>
+              <label for="phone">Celular</label>
+              <input id="phone" inputmode="tel" placeholder="Ej. 832-000-0000" />
+            </div>
+          </div>
+          <div class="grid two">
+            <div>
+              <label for="language">Idioma</label>
+              <select id="language">
+                <option value="Español">Español</option>
+                <option value="Inglés">Inglés</option>
+                <option value="Bilingüe">Bilingüe</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+            <div>
+              <label for="status">Estado</label>
+              <select id="status">
+                <option value="Por contactar">Por contactar</option>
+                <option value="Con Cita">Con Cita</option>
+                <option value="Pendiente de cita">Pendiente de cita</option>
+                <option value="Venta realizada">Venta realizada</option>
+                <option value="No interesado">No interesado</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="interest">Auto de interés</label>
+            <input id="interest" placeholder="Ej. Honda CR-V 2021" />
+          </div>
+          <div>
+            <label for="notes">Nota inicial</label>
+            <textarea id="notes" placeholder="Ej. Le gustó el carro, presupuesto, horario, documentos..."></textarea>
+          </div>
+          <div class="helper">Aquí solo registras clientes nuevos. Las Cita se gestionan entrando al cliente desde el listado.</div>
+          <div class="actions">
+            <button type="submit" class="btn-primary" id="saveBtn">Guardar cliente</button>
+            <button type="button" class="btn-secondary" id="resetBtn">Limpiar</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel" id="panelClientes">
+      <div class="card">
+        <div class="section-title">
+          <h2>Listado de clientes</h2>
+        </div>
+        <div class="helper">Aquí también se concentra toda la lógica de seguimiento y prioridad.</div>
+        <div class="grid">
+          <input id="searchClient" placeholder="Buscar por nombre o teléfono..." />
+          <div class="filters" id="statusFilters">
+            <button class="chip active" data-filter="Todos">Todos</button>
+            <button class="chip" data-filter="Por contactar">Por contactar</button>
+            <button class="chip" data-filter="Pendiente de cita">Pendiente de cita</button>
+            <button class="chip" data-filter="Con Cita">Con cita</button>
+            <button class="chip" data-filter="Venta realizada">Venta realizada</button>
+          </div>
+          <div class="filters" id="appointmentSubFilters" style="display:none;margin-top:8px">
+            <button class="chip active" data-subfilter="Todas">Todas</button>
+            <button class="chip" data-subfilter="Cita Hoy">Cita Hoy</button>
+            <button class="chip" data-subfilter="Cita Mañana">Cita Mañana</button>
+            <button class="chip" data-subfilter="Cita Anteriores">Cita anteriores</button>
+          </div>
+        </div>
+        <div id="clientList"></div>
+      </div>
+    </section>
+<section class="panel" id="panelCalendario">
+      <div class="card">
+        <h2>Calendario de Cita</h2>
+        <div class="calendar-controls">
+          <button class="btn-light" id="prevMonth">◀</button>
+          <strong id="monthLabel"></strong>
+          <button class="btn-light" id="nextMonth">▶</button>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+      <div class="card">
+        <h3 id="selectedDateLabel">Cita del día</h3>
+        <div id="selectedDateAppointments"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panelRespaldo">
+      <div class="card">
+        <h2>Respaldo de base de datos</h2>
+        <div class="helper">Descarga o restaura toda la información del CRM.</div>
+        <div class="actions">
+          <button class="btn-primary" id="exportBtn" type="button">Descargar respaldo</button>
+        </div>
+        <div style="margin-top:12px">
+          <label for="importFile">Importar respaldo</label>
+          <input class="file-input" id="importFile" type="file" accept=".json,application/json" />
+          <div class="danger-note">Al importar un respaldo, se reemplaza la base de datos actual.</div>
+          <div class="actions">
+            <button class="btn-warning" id="importBtn" type="button">Importar respaldo</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Resumen de la base</h2>
+        <div class="mini-stats">
+          <div class="mini-box"><span class="muted">Clientes guardados</span><strong id="backupClientCount">0</strong></div>
+          <div class="mini-box"><span class="muted">Cita guardadas</span><strong id="backupAppointmentCount">0</strong></div>
+          <div class="mini-box"><span class="muted">Hoy</span><strong id="backupTodayCount">0</strong></div>
+          <div class="mini-box"><span class="muted">Mañana</span><strong id="backupTomorrowCount">0</strong></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer-nav">
+    <div class="tabs" id="bottomTabs">
+      <button class="tab active" data-panel="panelInicio">Inicio</button>
+      <button class="tab" data-panel="panelRegistro">Registrar</button>
+      <button class="tab" data-panel="panelClientes">Clientes</button>
+      <button class="tab" data-panel="panelCalendario">Calendario</button>
+      <button class="tab" data-panel="panelRespaldo">Respaldo</button>
+    </div>
+  </div>
+
+  <div class="modal" id="clientModal">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <div id="clientModalContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'crm_movilead_v5';
+    const LEGACY_KEYS = ['crm_movilead_v4','crm_movilead_v3', 'crm_movilead_v1'];
+    const state = {
+      clients: [],
+      appointments: [],
+      currentFilter: 'Todos',
+      currentAppointmentSubFilter: 'Todas',
+      currentFollow: 'pasadas',
+      currentMonth: new Date(),
+      selectedDate: toDateInput(new Date()),
+      modalClientId: null
+    };
+
+    function loadData(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        try{
+          const parsed = JSON.parse(raw);
+          state.clients = normalizeClients(parsed.clients || []);
+          state.appointments = parsed.appointments || [];
+        }catch(e){ console.error('Error cargando datos', e); }
+      }else{
+        for(const key of LEGACY_KEYS){
+          const legacy = localStorage.getItem(key);
+          if(legacy){
+            try{
+              const parsed = JSON.parse(legacy);
+              state.clients = normalizeClients(parsed.clients || []);
+              state.appointments = parsed.appointments || [];
+              saveData();
+              break;
+            }catch(e){}
+          }
+        }
+      }
+      syncClientStatusesWithAppointments();
+   
+    }
+
+    function saveData(){
+      syncClientStatusesWithAppointments();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        clients: state.clients,
+        appointments: state.appointments
+      }));
+    }
+
+    function normalizeClients(clients){
+      return clients.map(c=>{
+        const normalized = {...c};
+        if(!Array.isArray(normalized.notesHistory)){
+          const previousText = typeof normalized.notes === 'string' ? normalized.notes.trim() : '';
+          normalized.notesHistory = previousText ? [{
+            id: randomId(),
+            text: previousText,
+            createdAt: normalized.createdAt || new Date().toISOString()
+          }] : [];
+        }
+        if(typeof normalized.notes !== 'string') normalized.notes = '';
+        return normalized;
+      });
+    }
+
+    function seedDemo(){
+      const today = new Date();
+      const tomorrow = new Date(today); tomorrow.setDate(today.getDate()+1);
+      const yesterday = new Date(today); yesterday.setDate(today.getDate()-1);
+      const threeDaysAgo = new Date(today); threeDaysAgo.setDate(today.getDate()-3);
+
+      const c1 = createClientObj({
+        name:'María López',
+        phone:'832-555-1020',
+        language:'Español',
+        interest:'Toyota RAV4 2020',
+        notes:'Quiere pago cómodo.'
+      });
+      c1.createdAt = threeDaysAgo.toISOString();
+      c1.notesHistory[0].createdAt = threeDaysAgo.toISOString();
+
+      const c2 = createClientObj({
+        name:'Kevin Smith',
+        phone:'713-555-2201',
+        language:'Inglés',
+        interest:'Honda CR-V EX 2021',
+        notes:'Busca SUV familiar.'
+      });
+      c2.status = 'Con Cita';
+
+      const c3 = createClientObj({
+        name:'Carlos Reyes',
+        phone:'346-555-7788',
+        language:'Español',
+        interest:'Ford F-150',
+        notes:'Trabaja en construcción.'
+      });
+      c3.status = 'Pendiente de cita';
+
+      state.clients.push(c1,c2,c3);
+      state.appointments.push(
+        createAppointmentObj({clientId:c2.id,date:toDateInput(today),time:'14:30',note:'Cita en dealer'}),
+        createAppointmentObj({clientId:c2.id,date:toDateInput(tomorrow),time:'10:00',note:'Llamada de seguimiento'}),
+        createAppointmentObj({clientId:c1.id,date:toDateInput(yesterday),time:'16:00',note:'No contestó, volver a llamar'})
+      );
+      saveData();
+    }
+
+    function randomId(){
+      return crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random());
+    }
+
+    function createClientObj(data){
+      const now = new Date().toISOString();
+      const noteText = (data.notes || '').trim();
+      return {
+        id: randomId(),
+        name: data.name || '',
+        phone: data.phone || '',
+        language: data.language || 'Español',
+        interest: data.interest || '',
+        notes: noteText,
+        notesHistory: noteText ? [{ id: randomId(), text: noteText, createdAt: now }] : [],
+        status: data.status || 'Por contactar',
+        createdAt: now
+      };
+    }
+
+    function createAppointmentObj(data){
+      return {
+        id: randomId(),
+        clientId: data.clientId,
+        date: data.date,
+        time: data.time,
+        note: data.note || '',
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    function toDateInput(d){
+      const year = d.getFullYear();
+      const month = String(d.getMonth()+1).padStart(2,'0');
+      const day = String(d.getDate()).padStart(2,'0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatDate(dateStr){
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'});
+    }
+
+    function formatRegisterDate(iso){
+      const d = new Date(iso);
+      return d.toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'});
+    }
+
+    function formatDateTime(iso){
+      const d = new Date(iso);
+      return d.toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'}) + ' · ' +
+             d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+    }
+
+    function daysSince(iso){
+      const created = new Date(iso);
+      const now = new Date();
+      created.setHours(0,0,0,0);
+      now.setHours(0,0,0,0);
+      return Math.floor((now-created)/86400000);
+    }
+
+    function getLastActivityDate(client){
+      const noteDates = (client.notesHistory || []).map(n => new Date(n.createdAt).getTime()).filter(Boolean);
+      const appointmentDates = state.appointments
+        .filter(a => a.clientId === client.id)
+        .map(a => new Date((a.createdAt || (a.date + 'T' + (a.time || '00:00')))).getTime())
+        .filter(Boolean);
+      const created = client.createdAt ? new Date(client.createdAt).getTime() : Date.now();
+      const latest = Math.max(created, ...(noteDates.length ? noteDates : [created]), ...(appointmentDates.length ? appointmentDates : [created]));
+      return new Date(latest);
+    }
+
+    function daysWithoutFollowUp(client){
+      const last = getLastActivityDate(client);
+      const now = new Date();
+      last.setHours(0,0,0,0);
+      now.setHours(0,0,0,0);
+      return Math.floor((now - last) / 86400000);
+    }
+
+    function followUpLabel(client){
+      const days = daysWithoutFollowUp(client);
+      return days === 0 ? 'Seguimiento hoy' : `${days} día${days === 1 ? '' : 's'} sin seguimiento`;
+    }
+
+    function getClientById(id){ return state.clients.find(c=>c.id===id); }
+
+    function getNoContactClients(){
+      return state.clients
+        .filter(c => c.status === 'Por contactar')
+        .sort((a,b)=> new Date(a.createdAt)-new Date(b.createdAt));
+    }
+
+    function renderStats(){
+      const today = toDateInput(new Date());
+      const tomorrowDate = new Date(); tomorrowDate.setDate(tomorrowDate.getDate()+1);
+      const tomorrow = toDateInput(tomorrowDate);
+      const porContactar = state.clients.filter(c=>c.status==='Por contactar').length;
+      const sinContactar = state.clients.filter(c=>daysWithoutFollowUp(c) >= 2).length;
+
+      const h1 = document.getElementById('homeStatClients'); if(h1) h1.textContent = state.clients.length;
+      const h2 = document.getElementById('homeStatContact'); if(h2) h2.textContent = porContactar;
+      const h3 = document.getElementById('homeStatToday'); if(h3) h3.textContent = state.appointments.filter(a=>a.date===today).length;
+      const h4 = document.getElementById('homeStatNoContact'); if(h4) h4.textContent = sinContactar;
+
+      document.getElementById('backupClientCount').textContent = state.clients.length;
+      document.getElementById('backupAppointmentCount').textContent = state.appointments.length;
+      document.getElementById('backupTodayCount').textContent = state.appointments.filter(a=>a.date===today).length;
+      document.getElementById('backupTomorrowCount').textContent = state.appointments.filter(a=>a.date===tomorrow).length;
+    }
+
+    function statusClass(status){ return 'status-' + status.toLowerCase().replaceAll(' ','-'); }
+
+    function cleanPhone(phone){ return String(phone || '').replace(/[^\d]/g,''); }
+
+    function whatsappUrl(phone){
+      const num = cleanPhone(phone);
+      return num ? `https://wa.me/${num}` : '#';
+    }
+
+    function getLastNote(client){
+      return (client.notesHistory || []).slice().sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt))[0];
+    }
+
+    function hasAppointmentForFilter(clientId, filter){
+      const today = toDateInput(new Date());
+      const tomorrowObj = new Date(); tomorrowObj.setDate(tomorrowObj.getDate()+1);
+      const tomorrow = toDateInput(tomorrowObj);
+      return state.appointments.some(a => {
+        if(a.clientId !== clientId) return false;
+        if(filter === 'Cita Hoy') return a.date === today;
+        if(filter === 'Cita Mañana') return a.date === tomorrow;
+        if(filter === 'Cita Anteriores') return a.date < today;
+        return false;
+      });
+    }
+
+    function getNextAppointment(clientId){
+      const todayKey = toDateInput(new Date()) + 'T00:00';
+      return state.appointments
+        .filter(a => a.clientId === clientId)
+        .sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
+        .find(a => (a.date + 'T' + a.time) >= todayKey);
+    }
+
+    function getFollowTag(client){
+      const today = toDateInput(new Date());
+      const tomorrowObj = new Date(); tomorrowObj.setDate(tomorrowObj.getDate()+1);
+      const tomorrow = toDateInput(tomorrowObj);
+      const appts = state.appointments.filter(a => a.clientId === client.id);
+      if(appts.some(a => a.date < today)) return {text:'Cita vencida', cls:'tag-overdue'};
+      if(appts.some(a => a.date === today)) return {text:'Cita hoy', cls:'tag-today'};
+      if(appts.some(a => a.date === tomorrow)) return {text:'Cita mañana', cls:'tag-tomorrow'};
+      if(daysWithoutFollowUp(client) >= 2) return {text:'Sin seguimiento', cls:'tag-nosf'};
+      return null;
+    }
+
+
+    function syncClientStatusesWithAppointments(){      state.clients.forEach(c => {
+        if(!c.status) c.status = 'Por contactar';
+      });
+    }
+
+    function clientRow(c){
+      const lastNote = getLastNote(c);
+      const nextAppt = getNextAppointment(c.id);
+      const tag = getFollowTag(c);
+      const subline = nextAppt
+        ? `${escapeHtml(c.phone || 'Sin número')} · Cita: ${formatDate(nextAppt.date)}`
+        : `${escapeHtml(c.phone || 'Sin número')} · ${escapeHtml(c.interest || 'Sin auto de interés')}`;
+      return `
+        <div class="client-row">
+          <div class="client-row-main">
+            <a class="client-row-name" href="javascript:void(0)" onclick="openClientModal('${c.id}')">${escapeHtml(c.name)}</a>
+            <div class="client-row-sub">${subline}</div>
+            ${tag ? `<span class="mini-tag ${tag.cls}">${tag.text}</span>` : ''}
+          </div>
+          <div class="client-row-right">
+            <span class="badge ${statusClass(c.status)}">${escapeHtml(c.status)}</span>
+            <div class="client-row-last">${lastNote ? formatDateTime(lastNote.createdAt) : formatRegisterDate(c.createdAt)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNotesList(client){
+      const notes = (client.notesHistory || []).slice().sort((a,b)=> new Date(b.createdAt) - new Date(a.createdAt));
+      if(!notes.length) return `<div class="empty" style="margin-top:10px">Este cliente todavía no tiene notas.</div>`;
+      return `<div class="notes-list">` + notes.map(n => `
+        <div class="note-bubble">
+          <div class="note-text">${escapeHtml(n.text)}</div>
+          <div class="note-meta">${formatDateTime(n.createdAt)}${n.editedAt ? " · editada" : ""}</div>
+          <div class="actions" style="margin-top:8px">
+            <button class="btn-light" onclick="editNote('${client.id}','${n.id}')">Editar nota</button>
+          </div>
+        </div>
+      `).join('') + `</div>`;
+    }
+
+    function renderClients(){
+      const term = document.getElementById('searchClient').value.trim().toLowerCase();
+      let list = [...state.clients];
+
+      if(state.currentFilter === 'Con Cita'){
+        list = list.filter(c => c.status === 'Con Cita');
+        if(state.currentAppointmentSubFilter !== 'Todas'){
+          list = list.filter(c => hasAppointmentForFilter(c.id, state.currentAppointmentSubFilter));
+        }
+      } else if(state.currentFilter !== 'Todos') {
+        list = list.filter(c=>c.status===state.currentFilter);
+      }
+
+      if(term){
+        list = list.filter(c =>
+          c.name.toLowerCase().includes(term) ||
+          (c.phone || '').toLowerCase().includes(term)
+        );
+      }
+
+      list.sort((a,b)=> new Date(b.createdAt)-new Date(a.createdAt));
+      const wrap = document.getElementById('clientList');
+      wrap.innerHTML = list.length ? list.map(clientRow).join('') : `<div class="empty">No hay clientes para mostrar.</div>`;
+    }
+
+    function classifyAppointment(a){
+      const today = toDateInput(new Date());
+      const tomorrowObj = new Date(); tomorrowObj.setDate(tomorrowObj.getDate()+1);
+      const tomorrow = toDateInput(tomorrowObj);
+      if(a.date < today) return 'past';
+      if(a.date === today) return 'today';
+      if(a.date === tomorrow) return 'tomorrow';
+      return 'other';
+    }
+
+    function appointmentCard(a, typeOverride=''){
+      const c = getClientById(a.clientId);
+      const type = typeOverride || classifyAppointment(a);
+      return `
+        <div class="appointment ${type}">
+          <strong>${escapeHtml(c?.name || 'Cliente eliminado')}</strong>
+          <div class="muted">${formatDate(a.date)}${a.time ? ' · ' + escapeHtml(a.time) : ''}</div>
+          <div style="margin-top:6px">${escapeHtml(c?.interest || 'Sin auto de interés')}</div>
+          <div class="muted" style="margin-top:4px">${escapeHtml(a.note || 'Sin detalle')}</div>
+          <div class="actions">
+            ${cleanPhone(c?.phone) ? `<a class="btn-whatsapp" target="_blank" rel="noopener noreferrer" href="${whatsappUrl(c.phone)}">WhatsApp</a>` : ''}
+            <button class="btn-light" onclick="editAppointment('${a.id}')">Editar</button>
+            <button class="btn-danger" onclick="deleteAppointment('${a.id}')">Eliminar</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCalendar(){
+      const grid = document.getElementById('calendarGrid');
+      const monthLabel = document.getElementById('monthLabel');
+      const viewDate = new Date(state.currentMonth.getFullYear(), state.currentMonth.getMonth(), 1);
+      monthLabel.textContent = viewDate.toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+
+      const firstDay = new Date(viewDate.getFullYear(), viewDate.getMonth(), 1);
+      const startDay = (firstDay.getDay()+6)%7;
+      const daysInMonth = new Date(viewDate.getFullYear(), viewDate.getMonth()+1, 0).getDate();
+      const prevMonthDays = new Date(viewDate.getFullYear(), viewDate.getMonth(), 0).getDate();
+
+      const headers = ['L','M','X','J','V','S','D'].map(d=>`<div class="dow">${d}</div>`).join('');
+      let html = headers;
+      const totalCells = 42;
+      for(let i=0;i<totalCells;i++){
+        let dayNumber, cellDate, other = false;
+        if(i < startDay){
+          dayNumber = prevMonthDays - startDay + i + 1;
+          cellDate = new Date(viewDate.getFullYear(), viewDate.getMonth()-1, dayNumber);
+          other = true;
+        }else if(i >= startDay + daysInMonth){
+          dayNumber = i - (startDay + daysInMonth) + 1;
+          cellDate = new Date(viewDate.getFullYear(), viewDate.getMonth()+1, dayNumber);
+          other = true;
+        }else{
+          dayNumber = i - startDay + 1;
+          cellDate = new Date(viewDate.getFullYear(), viewDate.getMonth(), dayNumber);
+        }
+        const dateKey = toDateInput(cellDate);
+        const hasAppointments = state.appointments.some(a=>a.date===dateKey);
+        const classes = [ 'day' ];
+        if(other) classes.push('other');
+        if(dateKey === toDateInput(new Date())) classes.push('today');
+        if(dateKey === state.selectedDate) classes.push('selected');
+        html += `<button class="${classes.join(' ')}" onclick="selectDate('${dateKey}')"><span>${dayNumber}</span>${hasAppointments?'<span class="dot"></span>':''}</button>`;
+      }
+      grid.innerHTML = html;
+      renderSelectedDateAppointments();
+    }
+
+    function renderSelectedDateAppointments(){
+      const wrap = document.getElementById('selectedDateAppointments');
+      document.getElementById('selectedDateLabel').textContent = 'Cita del ' + formatDate(state.selectedDate);
+      const list = state.appointments.filter(a=>a.date===state.selectedDate).sort((a,b)=>a.time.localeCompare(b.time));
+      wrap.innerHTML = list.length ? list.map(a=>appointmentCard(a)).join('') : `<div class="empty">No hay Cita para esta fecha.</div>`;
+    }
+
+    function selectDate(dateKey){
+      state.selectedDate = dateKey;
+      const d = new Date(dateKey + 'T00:00:00');
+      state.currentMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+      renderCalendar();
+    }
+
+    function setClientStatus(id, status){
+      const c = getClientById(id);
+      if(!c) return;
+      c.status = status;
+
+      if(status !== 'Con Cita'){
+        state.appointments = state.appointments.filter(a => a.clientId !== id);
+        window.__editingAppointmentId = null;
+      }
+
+      saveData();
+      refreshAll();
+
+      if(state.modalClientId === id){
+        renderClientModal(id);
+        const picker = document.getElementById('statusPicker');
+        if(picker) picker.style.display = 'none';
+
+        if(status === 'Con Cita'){
+          const picker2 = document.getElementById('statusPicker');
+          const ap = document.getElementById('appointmentPicker');
+          if(picker2) picker2.style.display = 'block';
+          if(ap) ap.style.display = 'block';
+          showModalMessage('appointmentSaveMsg', 'Estado actualizado. Selecciona la fecha de la cita.');
+        } else {
+          showModalMessage('appointmentSaveMsg', 'Estado actualizado.');
+        }
+      }
+    }
+
+    
+    function editNote(clientId, noteId){
+      const c = getClientById(clientId);
+      if(!c || !Array.isArray(c.notesHistory)) return;
+      const note = c.notesHistory.find(n => n.id === noteId);
+      if(!note) return;
+      const updated = prompt('Editar nota:', note.text || '');
+      if(updated === null) return;
+      const clean = updated.trim();
+      if(!clean){
+        alert('La nota no puede quedar vacía.');
+        return;
+      }
+      note.text = clean;
+      note.editedAt = new Date().toISOString();
+      c.notes = clean;
+      saveData();
+      refreshAll();
+      if(state.modalClientId === clientId){
+        renderClientModal(clientId);
+        showModalMessage('noteActionMsg', 'Nota editada.');
+      }
+    }
+
+    function addSystemNoteToClient(clientId, text){
+      const c = getClientById(clientId);
+      if(!c) return;
+      const clean = String(text || '').trim();
+      if(!clean) return;
+      if(!Array.isArray(c.notesHistory)) c.notesHistory = [];
+      c.notesHistory.push({ id: randomId(), text: clean, createdAt: new Date().toISOString() });
+      c.notes = clean;
+    }
+
+function addNoteToClient(id){
+      const c = getClientById(id);
+      if(!c) return;
+      const input = document.getElementById(`noteInput_${id}`);
+      if(!input) return;
+      const text = input.value.trim();
+      if(!text){ alert('Escribe una nota antes de guardarla.'); return; }
+      if(!Array.isArray(c.notesHistory)) c.notesHistory = [];
+      c.notesHistory.push({ id: randomId(), text, createdAt: new Date().toISOString() });
+      c.notes = text;
+      input.value = '';
+      saveData();
+      refreshAll();
+      if(state.modalClientId === id){
+        renderClientModal(id);
+        showModalMessage('noteActionMsg', 'Nota guardada.');
+      }
+    }
+
+    function saveClientAppointmentFromModal(id){
+      const c = getClientById(id);
+      if(!c) return;
+      const date = document.getElementById(`modalDate_${id}`)?.value || '';
+      const time = document.getElementById(`modalTime_${id}`)?.value || '';
+      const note = document.getElementById(`modalAppointmentNote_${id}`)?.value.trim() || '';
+      if(!date || !time){
+        alert('Completa la fecha y la hora de la cita.');
+        return;
+      }
+      state.appointments.push(createAppointmentObj({clientId:id,date,time,note}));
+      c.status = 'Con Cita';
+      saveData();
+      refreshAll();
+      renderClientModal(id);
+    }
+
+    function openClientModal(id){
+      state.modalClientId = id;
+      renderClientModal(id);
+      document.getElementById('clientModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeClientModal(){
+      document.getElementById('clientModal').classList.remove('open');
+      document.body.style.overflow = '';
+      state.modalClientId = null;
+    }
+
+    
+function renderClientModal(id){
+  const c = getClientById(id);
+  if(!c) return closeClientModal();
+
+  const nextAppt = getNextAppointment(c.id);
+
+  const content = `
+    <div class="modal-header">
+      <div>
+        <h2 style="margin:0 0 4px 0">${escapeHtml(c.name)}</h2>
+        <div class="muted">${escapeHtml(c.phone || 'Sin número')} · ${escapeHtml(c.language)}</div>
+      </div>
+      <button class="icon-btn" onclick="closeClientModal()">Cerrar</button>
+    </div>
+
+    <div class="meta">
+      <div class="meta-item" onclick="toggleStatusPicker()" style="cursor:pointer">
+        <strong>Estado</strong>
+        <span class="badge ${statusClass(c.status)}">${escapeHtml(c.status)}</span>
+        <div class="helper">Toca para cambiar</div>
+      </div>
+      <div class="meta-item"><strong>Registro</strong>${formatRegisterDate(c.createdAt)}</div>
+      <div class="meta-item"><strong>Auto de interés</strong>${escapeHtml(c.interest || 'No indicado')}</div>
+      <div class="meta-item"><strong>Próxima cita</strong>${nextAppt ? `${formatDate(nextAppt.date)}` : 'Sin fecha de cita'}</div>
+    </div>
+
+    <div class="actions">
+      ${cleanPhone(c.phone) ? `<a class="btn-whatsapp" target="_blank" href="${whatsappUrl(c.phone)}">WhatsApp</a>` : ''}
+      <button class="btn-light" onclick="editClient('${c.id}')">Editar</button>
+      <button class="btn-danger" onclick="deleteClient('${c.id}')">Eliminar</button>
+    </div>
+
+    <div id="statusPicker" style="display:none;margin-top:10px" class="card">
+      <h3>Cambiar estado</h3>
+      <div class="actions">
+        <button class="btn-secondary" onclick="setClientStatus('${c.id}','Por contactar')">Por contactar</button>
+        <button class="btn-warning" onclick="setClientStatus('${c.id}','Pendiente de cita')">Pendiente</button>
+        <button class="btn-success" onclick="setClientStatus('${c.id}','Con Cita')">Con Cita</button>
+        <button class="btn-success" onclick="setClientStatus('${c.id}','Venta realizada')">Venta realizada</button>
+        <button class="btn-secondary" onclick="setClientStatus('${c.id}','No interesado')">No interesado</button>
+      </div>
+      <div id="appointmentPicker" style="${c.status === 'Con Cita' ? '' : 'display:none;'} margin-top:12px">
+        <div>
+          <label>Fecha de cita</label>
+          <input id="modalDate_${c.id}" type="date" value="${nextAppt ? nextAppt.date : ''}" />
+        </div>
+        <div style="margin-top:10px">
+          <label>Detalle</label>
+          <textarea id="modalAppointmentNote_${c.id}" placeholder="Detalle de la cita...">${nextAppt ? escapeHtml(nextAppt.note || '') : ''}</textarea>
+        </div>
+        <div class="actions">
+          <button class="btn-primary" onclick="saveOrUpdateClientAppointment('${c.id}')">${nextAppt ? 'Guardar cambios de cita' : 'Guardar cita'}</button>
+        </div>
+      </div>
+      <div id="appointmentSaveMsg"></div>
+    </div>
+
+    <div class="card" style="margin:12px 0 0 0;padding:12px">
+      <div class="section-title">
+        <h3>Notas</h3>
+        <span class="muted">${(c.notesHistory || []).length} notas</span>
+      </div>
+      ${renderNotesList(c)}
+      <div style="margin-top:10px">
+        <textarea id="noteInput_${c.id}" placeholder="Escribe una nueva nota..."></textarea>
+        <div class="actions">
+          <button class="btn-primary" onclick="addNoteToClient('${c.id}')">Agregar nota</button>
+        </div>
+      </div>
+      <div id="noteActionMsg"></div>
+    </div>
+  `;
+
+  document.getElementById('clientModalContent').innerHTML = content;
+}
+
+
+    
+function showModalMessage(targetId, text){
+  const el = document.getElementById(targetId);
+  if(!el) return;
+  el.innerHTML = `<div class="inline-msg">${text}</div>`;
+  setTimeout(() => {
+    const el2 = document.getElementById(targetId);
+    if(el2) el2.innerHTML = '';
+  }, 1600);
+}
+
+function toggleStatusPicker(){
+  const el = document.getElementById('statusPicker');
+  if(!el) return;
+  el.style.display = el.style.display === 'none' || !el.style.display ? 'block' : 'none';
+}
+
+
+    function saveOrUpdateClientAppointment(id){
+      const c = getClientById(id);
+      if(!c) return;
+      const date = document.getElementById(`modalDate_${id}`)?.value || '';
+      const note = document.getElementById(`modalAppointmentNote_${id}`)?.value.trim() || '';
+      if(!date){
+        alert('Selecciona la fecha de la cita.');
+        return;
+      }
+
+      const editingId = window.__editingAppointmentId || null;
+      let target = editingId ? state.appointments.find(a => a.id === editingId && a.clientId === id) : null;
+
+      if(target){
+        target.date = date;
+        target.time = '';
+        target.note = note;
+      } else {
+        const existingFuture = state.appointments
+          .filter(a => a.clientId === id)
+          .sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))
+          .find(a => a.date >= toDateInput(new Date()));
+        if(existingFuture){
+          existingFuture.date = date;
+          existingFuture.time = '';
+          existingFuture.note = note;
+        } else {
+          state.appointments.push(createAppointmentObj({
+            clientId: id,
+            date,
+            time: '',
+            note
+          }));
+        }
+      }
+
+      window.__editingAppointmentId = null;
+      c.status = 'Con Cita';
+      if(note){
+        addSystemNoteToClient(id, `Detalle de cita: ${note}`);
+      }
+      saveData();
+      refreshAll();
+      renderClientModal(id);
+
+      const picker = document.getElementById('statusPicker');
+      if(picker) picker.style.display = 'none';
+      showModalMessage('appointmentSaveMsg', 'Los cambios han sido guardados.');
+    }
+
+
+function editClient(id){
+
+      const c = getClientById(id);
+      if(!c) return;
+      closeClientModal();
+      showPanel('panelRegistro');
+      document.getElementById('clientId').value = c.id;
+      document.getElementById('name').value = c.name;
+      document.getElementById('phone').value = c.phone;
+      document.getElementById('language').value = c.language;
+      document.getElementById('interest').value = c.interest;
+      document.getElementById('notes').value = '';
+      document.getElementById('status').value = c.status;
+      document.getElementById('saveBtn').textContent = 'Actualizar cliente';
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    function editAppointment(id){
+      const a = state.appointments.find(x=>x.id===id);
+      if(!a) return;
+      const client = getClientById(a.clientId);
+      if(!client) return;
+      if(!client.status){
+        client.status = 'Por contactar';
+      }
+
+      state.modalClientId = client.id;
+      renderClientModal(client.id);
+      document.getElementById('clientModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+
+      const picker = document.getElementById('statusPicker');
+      if(picker) picker.style.display = 'block';
+
+      const dateInput = document.getElementById(`modalDate_${client.id}`);
+      const noteInput = document.getElementById(`modalAppointmentNote_${client.id}`);
+
+      if(dateInput) dateInput.value = a.date || '';
+      if(noteInput) noteInput.value = a.note || '';
+
+      window.__editingAppointmentId = id;
+    }
+
+    function deleteClient(id){
+      if(!confirm('¿Eliminar este cliente y sus Cita?')) return;
+      state.clients = state.clients.filter(c=>c.id!==id);
+      state.appointments = state.appointments.filter(a=>a.clientId!==id);
+      saveData();
+      refreshAll();
+      if(state.modalClientId === id) closeClientModal();
+    }
+
+    function deleteAppointment(id){
+      if(!confirm('¿Eliminar esta cita?')) return;
+      const target = state.appointments.find(a=>a.id===id);
+      state.appointments = state.appointments.filter(a=>a.id!==id);
+      saveData();
+      refreshAll();
+      if(state.modalClientId && target && target.clientId === state.modalClientId) renderClientModal(state.modalClientId);
+    }
+
+    function exportBackup(){
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        app: 'CRM Movil',
+        version: 5,
+        clients: state.clients,
+        appointments: state.appointments
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'crm_respaldo.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(){
+      const input = document.getElementById('importFile');
+      const file = input.files && input.files[0];
+      if(!file){ alert('Selecciona un archivo JSON.'); return; }
+      const reader = new FileReader();
+      reader.onload = function(ev){
+        try{
+          const data = JSON.parse(ev.target.result);
+          if(!Array.isArray(data.clients) || !Array.isArray(data.appointments)){
+            alert('El archivo no tiene un formato válido.');
+            return;
+          }
+          if(!confirm('Esto reemplazará la base de datos actual. ¿Deseas continuar?')) return;
+          state.clients = normalizeClients(data.clients);
+          state.appointments = data.appointments;
+          saveData();
+          refreshAll();
+          input.value = '';
+          closeClientModal();
+          alert('Respaldo importado correctamente.');
+        }catch(err){
+          alert('No se pudo importar el archivo.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function escapeHtml(str){
+      return String(str ?? '')
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'",'&#039;');
+    }
+
+    function resetClientForm(){
+      document.getElementById('clientForm').reset();
+      document.getElementById('clientId').value = '';
+      document.getElementById('language').value = 'Español';
+      document.getElementById('status').value = 'Por contactar';
+      document.getElementById('saveBtn').textContent = 'Guardar cliente';
+    }
+
+    function showPanel(id){
+      document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.id===id));
+      document.querySelectorAll('[data-panel]').forEach(btn=>btn.classList.toggle('active', btn.dataset.panel===id));
+
+      if(id === 'panelCalendario'){
+        renderCalendar();
+      }
+    }
+
+    function refreshAll(){
+      syncClientStatusesWithAppointments();
+      renderStats();
+      renderClients();
+      
+      
+      renderCalendar();
+    }
+
+    document.getElementById('clientForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      const id = document.getElementById('clientId').value;
+      const payload = {
+        name: document.getElementById('name').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        language: document.getElementById('language').value,
+        interest: document.getElementById('interest').value.trim(),
+        notes: document.getElementById('notes').value.trim(),
+        status: document.getElementById('status').value
+      };
+      if(!payload.name){ alert('Ingresa el nombre del cliente.'); return; }
+      if(id){
+        const idx = state.clients.findIndex(c=>c.id===id);
+        if(idx>-1){
+          state.clients[idx] = {...state.clients[idx], ...payload, notes: state.clients[idx].notes || ''};
+          if(payload.notes){
+            if(!Array.isArray(state.clients[idx].notesHistory)) state.clients[idx].notesHistory = [];
+            state.clients[idx].notesHistory.push({ id: randomId(), text: payload.notes, createdAt: new Date().toISOString() });
+            state.clients[idx].notes = payload.notes;
+          }
+        }
+      }else{
+        state.clients.unshift(createClientObj(payload));
+      }
+      saveData();
+      resetClientForm();
+      refreshAll();
+      showPanel('panelClientes');
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', resetClientForm);
+    document.getElementById('searchClient').addEventListener('input', renderClients);
+
+    document.getElementById('statusFilters').addEventListener('click', e=>{
+      const btn = e.target.closest('[data-filter]');
+      if(!btn) return;
+      state.currentFilter = btn.dataset.filter;
+      document.querySelectorAll('#statusFilters .chip').forEach(c=>c.classList.toggle('active', c===btn));
+
+      const sub = document.getElementById('appointmentSubFilters');
+      if(sub){
+        if(state.currentFilter === 'Con Cita'){
+          sub.style.display = 'flex';
+        } else {
+          sub.style.display = 'none';
+          state.currentAppointmentSubFilter = 'Todas';
+          sub.querySelectorAll('.chip').forEach((chip, idx)=>chip.classList.toggle('active', idx===0));
+        }
+      }
+
+      renderClients();
+    });
+
+    
+    document.getElementById('appointmentSubFilters').addEventListener('click', e=>{
+      const btn = e.target.closest('[data-subfilter]');
+      if(!btn) return;
+      state.currentAppointmentSubFilter = btn.dataset.subfilter;
+      document.querySelectorAll('#appointmentSubFilters .chip').forEach(c=>c.classList.toggle('active', c===btn));
+      renderClients();
+    });
+
+
+    document.querySelectorAll('#bottomTabs [data-panel]').forEach(btn=>{
+      btn.addEventListener('click', ()=>showPanel(btn.dataset.panel));
+    });
+
+    document.getElementById('prevMonth').addEventListener('click', ()=>{
+      state.currentMonth = new Date(state.currentMonth.getFullYear(), state.currentMonth.getMonth()-1, 1);
+      renderCalendar();
+    });
+    document.getElementById('nextMonth').addEventListener('click', ()=>{
+      state.currentMonth = new Date(state.currentMonth.getFullYear(), state.currentMonth.getMonth()+1, 1);
+      renderCalendar();
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', exportBackup);
+    document.getElementById('importBtn').addEventListener('click', importBackup);
+    document.getElementById('copyShortcutStepsBtn')?.addEventListener('click', showShortcutSteps);
+    document.getElementById('hideShortcutBoxBtn')?.addEventListener('click', ()=>{
+      const box = document.getElementById('shortcutBox');
+      if(box) box.classList.add('hidden');
+    });
+    window.addEventListener('pageshow', updateShortcutBox);
+    window.addEventListener('focus', updateShortcutBox);
+
+    const modal = document.getElementById('clientModal');
+    modal.addEventListener('click', (e)=>{
+      if(e.target === modal) closeClientModal();
+    });
+
+
+    function isStandaloneMode(){
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function getShortcutHelp(){
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      const isAndroid = /Android/i.test(ua);
+      const isChrome = /Chrome/i.test(ua) && !/Edg|OPR/i.test(ua);
+      const isSafari = /Safari/i.test(ua) && !/Chrome|CriOS|Edg|OPR/i.test(ua);
+
+      if(isIOS && isSafari){
+        return 'En Safari: toca Compartir y luego “Agregar a pantalla de inicio”.';
+      }
+      if(isAndroid && isChrome){
+        return 'En Chrome: abre el menú de los 3 puntos y busca “Añadir a pantalla principal” o “Instalar app”.';
+      }
+      if(isAndroid){
+        return 'Abre el menú del navegador y busca “Agregar a pantalla de inicio”.';
+      }
+      return 'Usa el menú del navegador y busca la opción para crear un acceso directo o agregar a la pantalla de inicio.';
+    }
+
+    function updateShortcutBox(){
+      const box = document.getElementById('shortcutBox');
+      const text = document.getElementById('shortcutText');
+      if(!box || !text) return;
+      if(isStandaloneMode()){
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      text.textContent = getShortcutHelp();
+    }
+
+    function showShortcutSteps(){
+      alert(getShortcutHelp());
+    }
+
+
+    loadData();
+    refreshAll();
+    renderCalendar();
+    showPanel('panelInicio');
+    updateShortcutBox();
+
+    window.openClientModal = openClientModal;
+    window.closeClientModal = closeClientModal;
+    window.editClient = editClient;
+    window.deleteClient = deleteClient;
+    window.editAppointment = editAppointment;
+    window.deleteAppointment = deleteAppointment;
+    window.selectDate = selectDate;
+    window.setClientStatus = setClientStatus;
+    window.addNoteToClient = addNoteToClient;
+    window.saveClientAppointmentFromModal = saveClientAppointmentFromModal;
+  </script>
+</body>
+</html>
